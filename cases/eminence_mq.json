@@ -1,0 +1,40 @@
+{
+  "id": "eminence_solaire_mq",
+  "name": "Éminence Solaire — Villa Bellevue 2.0",
+  "location": "Martinique",
+  "domain": "solar_autonomy_nature",
+  "description": "Retreat éco-luxe: autonomie énergétique + piste Nature Credits littoral/mangrove",
+  "ka_default": 75,
+  "solar": {
+    "pv_kwc": 16.2,
+    "battery_kwh": 30.0,
+    "specific_yield_kwh_kwc_year": 1450,
+    "self_consumption_rate": 0.72,
+    "grid_export_rate": 0.28,
+    "sei_kwh_price_eur": 0.28,
+    "diesel_backup_eur_kwh": 0.45,
+    "capex_eur": 42000,
+    "opex_eur_year": 800
+  },
+  "nature": {
+    "habitat": "mangrove_littoral_mq",
+    "area_ha_proxy": 2.5,
+    "baseline_quality": 0.35,
+    "target_quality": 0.55,
+    "verra_nature_framework": true,
+    "credit_price_eur_qha_proxy": 25,
+    "notes": "Proxy pédagogique — pas une certification. Fenêtre Verra Nature Framework ouverte 2026."
+  },
+  "market": {
+    "segment": "eco_luxury_retreat + energy_resilience + nature_credits",
+    "night_rate_eur": 280,
+    "occupancy_target": 0.55,
+    "rooms": 4,
+    "green_premium_pct": 0.12
+  },
+  "matrix_hints": {
+    "preferred_mode": "hybrid",
+    "gearshift_focus": ["C", "K", "B"],
+    "equalizer_pairs": [["V", "M"], ["K", "I"]]
+  }
+}

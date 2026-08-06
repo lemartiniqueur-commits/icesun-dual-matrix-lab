@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "name": "icesun-dual-matrix-lab",
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/(.*)", "destination": "/web/index.html" }]
+}

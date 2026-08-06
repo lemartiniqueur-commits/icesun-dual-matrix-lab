@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IceSun Dual Matrix Lab — Éminence MQ</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #141b2d;
+      --accent: #3ddea6;
+      --accent2: #6ea8ff;
+      --text: #e8eefc;
+      --muted: #8b9bb8;
+      --warn: #ffb454;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1a2744, var(--bg));
+      color: var(--text); min-height: 100vh; padding: 24px;
+    }
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card {
+      background: var(--card); border: 1px solid #243049; border-radius: 14px;
+      padding: 16px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+    @media (max-width: 800px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: #0f1628; border-radius: 12px; padding: 12px; border: 1px solid #243049;
+    }
+    .metric b { display: block; font-size: 1.4rem; color: var(--accent); }
+    .metric span { color: var(--muted); font-size: 0.8rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input[type=range] { width: 100%; }
+    select, button {
+      background: #0f1628; color: var(--text); border: 1px solid #334155;
+      border-radius: 8px; padding: 8px 12px; font-size: 0.95rem;
+    }
+    button {
+      background: linear-gradient(135deg, #1f9d6c, #2d6cdf); border: none;
+      cursor: pointer; font-weight: 600; width: 100%; margin-top: 12px;
+    }
+    button:hover { filter: brightness(1.08); }
+    .bar-wrap { margin: 8px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px; }
+    .bar {
+      height: 8px; background: #0f1628; border-radius: 99px; overflow: hidden;
+    }
+    .bar > i {
+      display: block; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+    }
+    .narrative {
+      background: #0f1628; border-left: 3px solid var(--accent);
+      padding: 12px 14px; border-radius: 0 10px 10px 0; margin: 12px 0;
+      font-size: 0.92rem; line-height: 1.45;
+    }
+    .tag {
+      display: inline-block; background: #1a2744; color: var(--accent2);
+      padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; margin: 2px;
+    }
+    .disclaimer { color: var(--warn); font-size: 0.8rem; margin-top: 8px; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; }
+    a { color: var(--accent2); }
+  </style>
+</head>
+<body>
+  <h1>🚀 IceSun Dual Matrix Lab</h1>
+  <p class="sub">IceSun Rocket × RITE — cas <strong>Éminence Solaire</strong> × Nature Credits · Martinique</p>
+
+  <div class="grid">
+    <div class="card">
+      <label>Ka — énergie vitale <span id="kaVal">75</span></label>
+      <input id="ka" type="range" min="1" max="100" value="75" />
+      <label style="margin-top:12px">Mode matrice</label>
+      <select id="mode">
+        <option value="hybrid">Hybrid</option>
+        <option value="rite">RITE (vitesse)</option>
+        <option value="icesun">IceSun (profondeur)</option>
+        <option value="auto">Auto</option>
+      </select>
+      <button id="run">Densifier</button>
+      <p class="disclaimer">Nature Credits = proxy pédagogique (pas une certification Verra).</p>
+    </div>
+
+    <div class="card" style="grid-column: span 2">
+      <div class="metrics">
+        <div class="metric"><span>Score choisi</span><b id="mChosen">—</b></div>
+        <div class="metric"><span>RITE</span><b id="mRite">—</b></div>
+        <div class="metric"><span>IceSun</span><b id="mIce">—</b></div>
+        <div class="metric"><span>Hybrid</span><b id="mHyb">—</b></div>
+      </div>
+      <div class="narrative" id="narrative">Charge le cas Éminence…</div>
+      <div id="plugins"></div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-top:0">RITE</h3>
+      <div id="riteBars"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">IceSun</h3>
+      <div id="iceBars"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Signaux terrain</h3>
+      <div id="signals"></div>
+    </div>
+  </div>
+
+  <footer>
+    Repo: <a href="https://github.com/lemartiniqueur-commits/icesun-dual-matrix-lab">icesun-dual-matrix-lab</a>
+    · Mix A×B×C · Lab vivant
+  </footer>
+
+  <script>
+    // --- Case Éminence (inline pour static deploy) ---
+    const CASE = {
+      solar: { pv_kwc: 16.2, battery_kwh: 30, specific_yield_kwh_kwc_year: 1450,
+        self_consumption_rate: 0.72, sei_kwh_price_eur: 0.28, diesel_backup_eur_kwh: 0.45 },
+      market: { rooms: 4, night_rate_eur: 280, occupancy_target: 0.55, green_premium_pct: 0.12 },
+      nature: { area_ha_proxy: 2.5, baseline_quality: 0.35, target_quality: 0.55,
+        credit_price_eur_qha_proxy: 25, verra_nature_framework: true, habitat: "mangrove_littoral_mq" },
+      hints: { gearshift: ["conversion","couts","ba"], equalizer: [["vitalite","marche"],["couts","intensite"]] }
+    };
+
+    const clamp = (x, lo=0, hi=100) => Math.max(lo, Math.min(hi, x));
+    const geom = (arr) => Math.exp(arr.reduce((s,v)=>s+Math.log(Math.max(v,0.01)),0)/arr.length);
+    const harm = (arr) => arr.length / arr.reduce((s,v)=>s+1/Math.max(v,0.01),0);
+
+    function resources(c) {
+      const s = c.solar;
+      const annual = s.pv_kwc * s.specific_yield_kwh_kwc_year;
+      const selfK = annual * s.self_consumption_rate;
+      const exportK = annual - selfK;
+      const daily = selfK/365;
+      let autoH = s.battery_kwh / Math.max(daily/24, 0.01); autoH = Math.min(autoH, 48);
+      const bill = selfK * s.sei_kwh_price_eur;
+      const resil = selfK * 0.15 * (s.diesel_backup_eur_kwh - s.sei_kwh_price_eur);
+      const expV = exportK * s.sei_kwh_price_eur * 0.6;
+      const energyVal = bill + resil + expV;
+      const sun = clamp(s.specific_yield_kwh_kwc_year/1600*100);
+      const stor = clamp((s.battery_kwh/(s.pv_kwc*2.5))*100);
+      const autS = clamp(autoH/24*100);
+      const resourcesAxis = 0.4*sun + 0.35*stor + 0.25*autS;
+      const conversion = clamp(s.self_consumption_rate*100*0.7 + stor*0.3);
+      return { annual, selfK, exportK, autoH, energyVal, bill, resourcesAxis, conversion };
+    }
+
+    function market(c, energyVal) {
+      const m = c.market;
+      const nights = m.rooms * 365 * m.occupancy_target;
+      const gross = nights * m.night_rate_eur;
+      const uplift = gross * m.green_premium_pct;
+      const story = Math.min(0.08, energyVal / Math.max(gross,1));
+      const marche = 0.4*(m.occupancy_target*100) + 0.35*clamp(m.night_rate_eur/350*100) + 0.25*clamp(m.green_premium_pct/0.2*100);
+      const intensity = clamp((nights/(m.rooms*365))*120);
+      const transformation = clamp(55 + m.green_premium_pct*200 + story*100);
+      const ba = clamp(50 + m.green_premium_pct*150 + story*80);
+      return { nights, gross, uplift, story, marche, intensity, transformation, ba };
+    }
+
+    function nature(c) {
+      const n = c.nature;
+      const dq = Math.max(0, n.target_quality - n.baseline_quality);
+      const qha = n.area_ha_proxy * dq;
+      const issuable = qha * 0.6;
+      const rev = issuable * n.credit_price_eur_qha_proxy;
+      const readiness = n.verra_nature_framework ? 70 : 35;
+      const lift = clamp(dq/0.4*100);
+      const scale = clamp(n.area_ha_proxy/10*100);
+      const ba = 0.35*readiness + 0.4*lift + 0.25*scale;
+      const relation = clamp(40 + (n.verra_nature_framework?20:0) + lift*0.25);
+      const couts = clamp(45 + readiness*0.25);
+      const efficiency = clamp(40 + (issuable/Math.max(n.area_ha_proxy,0.01))*80);
+      return { qha, issuable, rev, ba, relation, couts, efficiency, habitat: n.habitat };
+    }
+
+    function gearshift(axes, focus, boost=12, drain=3) {
+      const out = {};
+      for (const [k,v] of Object.entries(axes)) {
+        out[k] = clamp(focus.includes(k) ? v+boost : v-drain);
+      }
+      return out;
+    }
+
+    function equalize(axes, pairs, strength=0.35) {
+      const out = {...axes};
+      for (const [a,b] of pairs) {
+        if (a in out && b in out) {
+          const mid = (out[a]+out[b])/2;
+          out[a] = out[a] + (mid-out[a])*strength;
+          out[b] = out[b] + (mid-out[b])*strength;
+        }
+      }
+      return out;
+    }
+
+    function run() {
+      const ka = +document.getElementById('ka').value;
+      const mode = document.getElementById('mode').value;
+      document.getElementById('kaVal').textContent = ka;
+
+      const r = resources(CASE);
+      const m = market(CASE, r.energyVal);
+      const n = nature(CASE);
+
+      let rite = {
+        resources: r.resourcesAxis,
+        intensity: m.intensity,
+        transformation: m.transformation,
+        efficiency: n.efficiency
+      };
+      let icesun = {
+        conversion: r.conversion,
+        ressources: r.resourcesAxis,
+        marche: m.marche,
+        intensite: clamp(m.intensity*0.9),
+        couts: n.couts,
+        ba: Math.max(m.ba, n.ba),
+        vitalite: clamp(50 + ka*0.25 + Math.min(r.autoH,24)*0.5),
+        relation: n.relation
+      };
+
+      // KaMirror
+      const pulseI = (ka-50)*0.25, pulseR = (ka-50)*0.2;
+      icesun.vitalite = clamp(icesun.vitalite + pulseI);
+      icesun.relation = clamp(icesun.relation + pulseI);
+      rite.efficiency = clamp(rite.efficiency + pulseR);
+
+      // Gearshift + Equalizer (IceSun focus C/K/B)
+      icesun = gearshift(icesun, CASE.hints.gearshift);
+      icesun = equalize(icesun, CASE.hints.equalizer);
+
+      const kf = 0.75 + (ka/100)*0.6;
+      const riteB = Object.fromEntries(Object.entries(rite).map(([k,v])=>[k, clamp(v*kf)]));
+      const iceFactor = 1 + (ka-50)/250;
+      const iceB = Object.fromEntries(Object.entries(icesun).map(([k,v])=>[k, clamp(v*iceFactor)]));
+
+      const rScore = clamp(geom(Object.values(riteB)));
+      const iScore = clamp(harm(Object.values(iceB)));
+      const hyb = clamp(0.45*rScore + 0.55*iScore);
+
+      let chosen = hyb, modeLabel = mode;
+      if (mode === 'rite') chosen = rScore;
+      else if (mode === 'icesun') chosen = iScore;
+      else if (mode === 'auto') {
+        chosen = rScore >= iScore ? rScore : iScore;
+        modeLabel = rScore >= iScore ? 'auto→rite' : 'auto→icesun';
+      } else modeLabel = 'hybrid';
+
+      document.getElementById('mChosen').textContent = chosen.toFixed(1);
+      document.getElementById('mRite').textContent = rScore.toFixed(1);
+      document.getElementById('mIce').textContent = iScore.toFixed(1);
+      document.getElementById('mHyb').textContent = hyb.toFixed(1);
+
+      document.getElementById('narrative').textContent =
+        `Éminence Solaire @ Ka=${ka} · mode ${modeLabel} · énergie ~${Math.round(r.energyVal)}€/an · retreat brut ~${Math.round(m.gross)}€/an · nature proxy ~${Math.round(n.rev)}€/an (Qha) · autonomie ~${r.autoH.toFixed(1)}h`;
+
+      document.getElementById('plugins').innerHTML =
+        ['KaMirror','Gearshift:C/K/B','Equalizer'].map(t=>`<span class="tag">${t}</span>`).join('');
+
+      const bars = (el, obj) => {
+        el.innerHTML = Object.entries(obj).map(([k,v]) =>
+          `<div class="bar-wrap"><div class="bar-label"><span>${k}</span><span>${v.toFixed(1)}</span></div>
+           <div class="bar"><i style="width:${clamp(v)}%"></i></div></div>`).join('');
+      };
+      bars(document.getElementById('riteBars'), riteB);
+      bars(document.getElementById('iceBars'), iceB);
+
+      document.getElementById('signals').innerHTML = `
+        <p><b>PV</b> ${CASE.solar.pv_kwc} kWc · <b>Bat</b> ${CASE.solar.battery_kwh} kWh</p>
+        <p>Prod ~${Math.round(r.annual)} kWh/an · auto-conso ~${Math.round(r.selfK)} kWh</p>
+        <p>Green uplift retreat ~${Math.round(m.uplift)}€/an</p>
+        <p>Nature Qha issuable proxy ~${n.issuable.toFixed(3)} · ${n.habitat}</p>
+      `;
+    }
+
+    document.getElementById('ka').addEventListener('input', run);
+    document.getElementById('mode').addEventListener('change', run);
+    document.getElementById('run').addEventListener('click', run);
+    run();
+  </script>
+</body>
+</html>
